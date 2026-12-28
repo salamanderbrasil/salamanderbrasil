@@ -27,7 +27,7 @@ jobs:
           cat > g.mjs <<'JS'
           import { chromium } from "playwright-core";
           const dir = process.env.GITHUB_WORKSPACE + "/arte/";
-          const b = await chromium.launch({ channel: "chrome" });
+          const b = await chromium.launch({ channel: "chrome", args: ["--allow-file-access-from-files"] });
           const p = await b.newPage({ viewport: { width: 820, height: 900 }, deviceScaleFactor: 2 });
           const falhas = [];
           p.on("requestfailed", (r) => falhas.push(r.url()));
@@ -35,6 +35,13 @@ jobs:
           await p.goto("file://" + dir + "arte.html", { waitUntil: "networkidle" });
           await p.evaluate(() => document.fonts.ready);
           if (falhas.length) throw new Error("Não carregou: " + falhas.join(", "));
+          const c = await p.context().newCDPSession(p);
+          await c.send("DOM.enable"); await c.send("CSS.enable");
+          const { root } = await c.send("DOM.getDocument");
+          const { nodeId } = await c.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#banner h1" });
+          const { fonts } = await c.send("CSS.getPlatformFontsForNode", { nodeId });
+          console.log(JSON.stringify(fonts));
+          if (!fonts.every((f) => /SF|System Font/i.test(f.familyName + f.postScriptName))) throw new Error("A fonte usada não foi a SF Pro");
           for (const id of ["banner", "cheffin", "projetos", "equipe"])
             await p.locator("#" + id).screenshot({ path: dir + id + ".png", omitBackground: true });
           await b.close();
