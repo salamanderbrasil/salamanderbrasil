@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="Salamander Co: Apps, Software, Hardware e IA">
+<defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#1a0605"/><stop offset="1" stop-color="#4a0d08"/></linearGradient><clipPath id="c"><rect width="1200" height="300" rx="16"/></clipPath></defs>
+<style>.w{animation:m 9s ease-in-out infinite alternate}.b{animation-duration:13s;animation-direction:alternate-reverse}@keyframes m{to{transform:translateX(-120px)}}text{font-family:'Segoe UI',Helvetica,Arial,sans-serif;text-anchor:middle}@media(prefers-reduced-motion:reduce){.w{animation:none}}</style>
+<g clip-path="url(#c)"><rect width="1200" height="300" fill="url(#g)"/>
+<path class="w b" fill="#e8290b" opacity=".35" d="M0 225Q165 185 330 225T660 225T990 225T1320 225V300H0Z"/>
+<path class="w" fill="#e8290b" opacity=".6" d="M0 250Q165 215 330 250T660 250T990 250T1320 250V300H0Z"/>
+<path class="w b" fill="#e8290b" d="M0 275Q165 250 330 275T660 275T990 275T1320 275V300H0Z"/>
+<text x="600" y="125" font-size="84" font-weight="800" fill="#fff">Salamander <tspan fill="#ff4a2e">Co</tspan></text>
+<text x="600" y="175" font-size="25" letter-spacing="3" fill="#ffd9d2">Apps · Software · Hardware · IA</text></g></svg>
