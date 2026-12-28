@@ -1,0 +1,44 @@
+name: Artes do perfil
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["arte/arte.html", ".github/workflows/arte.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  arte:
+    # macOS porque a fonte SF Pro ja vem no sistema
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gera as imagens
+        run: |
+          mkdir "$RUNNER_TEMP/g" && cd "$RUNNER_TEMP/g"
+          npm init -y >/dev/null && npm i --ignore-scripts playwright-core@1.55.0
+          cat > g.mjs <<'JS'
+          import { chromium } from "playwright-core";
+          const dir = process.env.GITHUB_WORKSPACE + "/arte/";
+          const b = await chromium.launch({ channel: "chrome" });
+          const p = await b.newPage({ viewport: { width: 820, height: 900 }, deviceScaleFactor: 2 });
+          const falhas = [];
+          p.on("requestfailed", (r) => falhas.push(r.url()));
+          p.on("response", (r) => { if (r.status() >= 400) falhas.push(r.url()); });
+          await p.goto("file://" + dir + "arte.html", { waitUntil: "networkidle" });
+          await p.evaluate(() => document.fonts.ready);
+          if (falhas.length) throw new Error("Não carregou: " + falhas.join(", "));
+          for (const id of ["banner", "cheffin", "projetos", "equipe"])
+            await p.locator("#" + id).screenshot({ path: dir + id + ".png", omitBackground: true });
+          await b.close();
+          JS
+          node g.mjs
+      - name: Salva as imagens
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add arte
+          git diff --cached --quiet || { git commit -qm "Atualiza as artes do perfil"; git push -q; }
