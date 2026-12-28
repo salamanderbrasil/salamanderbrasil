@@ -6,13 +6,17 @@ on:
     branches: [main]
     paths: ["arte/arte.html", ".github/workflows/arte.yml"]
 
+concurrency:
+  group: arte
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
 jobs:
   arte:
     # macOS porque a fonte SF Pro ja vem no sistema
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -41,4 +45,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add arte
-          git diff --cached --quiet || { git commit -qm "Atualiza as artes do perfil"; git push -q; }
+          git diff --cached --quiet || { git commit -qm "Atualiza as artes do perfil"; git pull -q --rebase; git push -q; }
